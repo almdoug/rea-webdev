@@ -1,0 +1,7 @@
+{
+  "webdev.projectDir": "C:\\My Sites\\ICRM4",
+  "webdev.autoWatch": true,
+  "files.readonlyInclude": { "**/.wdsrc/**": true },
+  "files.exclude": { "samples/**": true, "captures/**": true, "**/.wdsrc": true },
+  "search.exclude": { "samples/**": true, "captures/**": true, "out/**/manifest.json": true, "**/.wdsrc": true }
+}

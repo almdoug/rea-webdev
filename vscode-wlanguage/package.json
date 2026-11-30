@@ -1,0 +1,175 @@
+{
+  "name": "wlanguage-webdev",
+  "displayName": "WLanguage / WEBDEV Explorer",
+  "description": "Leitura, navegação e edição de projetos WEBDEV/WINDEV 26 com gravação de volta no projeto.",
+  "version": "0.5.0",
+  "publisher": "douglas",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "workspaceContains:**/manifest.json",
+    "onLanguage:wlanguage",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "wlanguage",
+        "aliases": [
+          "WLanguage",
+          "wlanguage"
+        ],
+        "extensions": [
+          ".wl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wlanguage",
+        "scopeName": "source.wlanguage",
+        "path": "./syntaxes/wlanguage.tmLanguage.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "webdev",
+          "title": "WEBDEV",
+          "icon": "media/webdev.svg"
+        }
+      ]
+    },
+    "views": {
+      "webdev": [
+        {
+          "id": "webdevExplorer",
+          "name": "Projeto"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "webdev.openProject",
+        "title": "WEBDEV: Abrir projeto…",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "webdev.export",
+        "title": "WEBDEV: Exportar projeto para .wl"
+      },
+      {
+        "command": "webdev.watch",
+        "title": "WEBDEV: Ligar/desligar sincronização automática"
+      },
+      {
+        "command": "webdev.refresh",
+        "title": "WEBDEV: Recarregar manifest",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "webdev.filter",
+        "title": "WEBDEV: Filtrar explorer",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "webdev.showDiff",
+        "title": "WEBDEV: Ver alterações do arquivo (diff com a exportação)",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "webdev.applyChanges",
+        "title": "WEBDEV: Gravar alterações no projeto",
+        "icon": "$(cloud-upload)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "webdev.openProject",
+          "when": "view == webdevExplorer",
+          "group": "navigation"
+        },
+        {
+          "command": "webdev.refresh",
+          "when": "view == webdevExplorer",
+          "group": "navigation"
+        },
+        {
+          "command": "webdev.filter",
+          "when": "view == webdevExplorer",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "webdev.applyChanges",
+          "when": "resourceLangId == wlanguage",
+          "group": "navigation"
+        },
+        {
+          "command": "webdev.showDiff",
+          "when": "resourceLangId == wlanguage",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "WEBDEV",
+      "properties": {
+        "webdev.projectDir": {
+          "type": "string",
+          "default": "",
+          "description": "Pasta do projeto WEBDEV (onde está o .wwp)."
+        },
+        "webdev.outputDir": {
+          "type": "string",
+          "default": "",
+          "description": "Pasta de saída dos .wl (padrão: <workspace>/out/<projeto>)."
+        },
+        "webdev.python": {
+          "type": "string",
+          "default": "python",
+          "description": "Executável Python usado pelo exportador."
+        },
+        "webdev.exporterRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Pasta com o pacote wdsrc (padrão: o embutido na extensão)."
+        },
+        "webdev.showAuthors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar CodeLens com autores e data da última alteração de cada bloco."
+        },
+        "webdev.autoWatch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ao abrir o workspace, mantém os .wl sincronizados com o projeto (reexporta ao salvar na IDE)."
+        },
+        "webdev.outputRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Onde ficam os projetos exportados pelo comando Abrir projeto (padrão: Documentos\\WEBDEV-wl)."
+        },
+        "webdev.author": {
+          "type": "string",
+          "default": "",
+          "description": "Seu usuário no GDS, gravado como autor das linhas novas/alteradas (ex.: DOUGLAS)."
+        }
+      }
+    },
+    "viewsWelcome": [
+      {
+        "view": "webdevExplorer",
+        "contents": "Nenhum projeto WEBDEV aberto.\n[Abrir projeto WEBDEV…](command:webdev.openProject)\nEscolha o arquivo .wwp do projeto. O código será exportado (somente leitura) e aberto aqui, sincronizado com a IDE."
+      }
+    ]
+  }
+}

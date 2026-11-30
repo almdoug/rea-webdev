@@ -1,0 +1,7 @@
+RepositorioLayoutArquivo is Class //inherits from RepositorioLayoutArquivoBase
+END
+
+PROCEDURE Constructor()
+
+PROCEDURE Destructor()
+

@@ -1,0 +1,280 @@
+RepositorioLayoutArquivoBase is Class //inherits from Repositorio
+PRIVATE
+//########################
+//INTERVENCAO NECESSARIA
+//COLOCAR OS NOMES DOS REGISTROS QUE SERÃO UTILIZADOS POR PADRÃO
+//_nomeRegistro is string = "serviço de relatório"
+//_nomeRegistroPlural is string = "serviços de relatório"
+//########################
+_nomeRegistro is string = ""
+_nomeRegistroPlural is string = ""
+END
+
+PROCEDURE Constructor()
+
+
+PROCEDURE Destructor()
+
+
+PROPERTY PROTECTED NomeRegistro() : string
+
+RETURN :_nomeRegistro
+
+PROPERTY PROTECTED NomeRegistroPlural() : string
+
+RETURN :_nomeRegistroPlural
+
+PROCEDURE obter(LOCAL $modelo is object ModeloLayoutArquivo dynamic, local $minificado is boolean = false) <override> : Resposta
+TestCheckNotNull($modelo, "")
+
+identificadorConsulta is string	= GetUUID256()
+
+INTERNAL PROCEDURE executarConsulta() : boolean
+esquemaConsulta	is string	= "SELECT %1 FROM TB_LAYOUTARQUIVO WHERE %2"
+
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Padrao($minificado)
+campos is string = mapeador.MapearCampos($modelo)
+identificadores is string = mapeador.mapearIdentificadores($modelo)
+consulta is string = StringBuild(esquemaConsulta, campos, identificadores)
+
+RETURN SQLExec(consulta, identificadorConsulta)
+END
+
+INTERNAL PROCEDURE construirModelo() : ModeloLayoutArquivo
+_modelo is object ModeloLayoutArquivo dynamic	= ModeloLayoutArquivo::AssociarConsulta(identificadorConsulta)
+SQLFirst(identificadorConsulta)
+RETURN _modelo
+END
+
+INTERNAL PROCEDURE computarResposta() : Resposta
+resultadoConsulta is boolean = executarConsulta()
+SQLInfo(identificadorConsulta)
+IF resultadoConsulta THEN
+IF SQL.NbLine >= 1 THEN
+modeloConstruido is object ModeloLayoutArquivo dynamic = construirModelo()
+RETURN RespostaBuscaBancoDeDados::Sucesso(modeloConstruido, :_nomeRegistro)
+ELSE
+RETURN RespostaBuscaBancoDeDados::Falha(:_nomeRegistro)
+END
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN new RespostaFalhaAcessoBancoDeDados(mensagemErro)
+END
+END
+
+RETURN computarResposta()
+
+END:
+SQLClose(identificadorConsulta)
+
+PROCEDURE obterLista(LOCAL $filtros is object FiltroLayoutArquivo dynamic = Null, LOCAL $minificado is boolean = True) <override> : Resposta
+
+identificadorSentenca is string	= GetUUID256()
+
+INTERNAL PROCEDURE executarConsulta() : boolean
+esquemaConsulta	is string	= "SELECT %1 FROM TB_LAYOUTARQUIVO %2"
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Padrao($minificado)
+campos is string = mapeador.MapearCampos(new ModeloLayoutArquivo())
+filtros is string
+quantidadeMaxima is int = -1
+
+IF $filtros <> Null THEN
+filtros = $filtros.toQuery($filtros.Modelo)
+quantidadeMaxima = $filtros.QuantidadeMaxima
+END
+
+consulta is string = StringBuild(esquemaConsulta, campos, filtros)
+IF quantidadeMaxima > 0 THEN
+consulta = SQLUtils::EncapsularLimitacaoLinhas(<$sentenca>: consulta, <$limite>: quantidadeMaxima)
+END
+
+RETURN SQLExec(consulta, identificadorSentenca)
+END
+
+INTERNAL PROCEDURE construirModelos() : array of object ModeloLayoutArquivo dynamic
+modelos is array of object ModeloLayoutArquivo dynamic
+
+FOR linha = 1 _TO_ SQL.NbLine
+modelos.Add(ModeloLayoutArquivo::AssociarConsulta(identificadorSentenca))
+IF linha = 1 THEN SQLFirst(identificadorSentenca) ELSE SQLNext(identificadorSentenca)
+END
+
+RETURN modelos
+END
+
+INTERNAL PROCEDURE computarResposta(LOCAL resultado is boolean) : Resposta
+
+SQLInfo(identificadorSentenca)
+IF resultado THEN
+IF SQL.NbLine >= 1 THEN
+RETURN RespostaBuscaBancoDeDados::Sucesso(construirModelos(), :_nomeRegistroPlural)
+ELSE
+RETURN RespostaBuscaBancoDeDados::Falha(:_nomeRegistroPlural)
+END
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN new RespostaFalhaAcessoBancoDeDados(mensagemErro)
+END
+
+END
+
+RETURN computarResposta(executarConsulta())
+
+END:
+SQLClose(identificadorSentenca)
+
+PROCEDURE inserir(LOCAL $modelo is object ModeloLayoutArquivo dynamic, local $guidAcesso is string, local $minificado is boolean = false) <override> : Resposta
+TestCheckNotNull($modelo, "O parâmetro <modelo> não pode ser nulo.")
+TestCheckTrue($guidAcesso <> Null, $guidAcesso <> "", "O parâmetro <guidAcesso> não pode ser nulo ou vazio.")
+
+identificadorSentenca	is string	= GetUUID256()
+
+INTERNAL PROCEDURE executarInsercao() : boolean
+
+esquemaSentenca is string = "INSERT INTO TB_LAYOUTARQUIVO (%1) VALUES (%2)"
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Insercao(<$minificado>: $minificado, <$guidAcesso>: $guidAcesso)
+campos is string = mapeador.MapearCampos(<$modelo>: $modelo)
+valores is string = mapeador.mapearValores(<$modelo>: $modelo, <$usarSequence>: True)
+
+sentenca is string = StringBuild(esquemaSentenca, campos, valores)
+RETURN SQLExec(sentenca, identificadorSentenca)
+END
+
+INTERNAL PROCEDURE computarResposta(LOCAL resultado is boolean) : Resposta
+
+SQLInfo(identificadorSentenca)
+IF resultado THEN
+respostaRecuperacaoRegistroInserido is object Resposta dynamic = :obterUltimo($guidAcesso)
+IF respostaRecuperacaoRegistroInserido.TemErro THEN 
+RETURN respostaRecuperacaoRegistroInserido 
+ELSE
+RETURN RespostaInsercaoBancoDeDados::Sucesso(respostaRecuperacaoRegistroInserido.Conteudo, :_nomeRegistro)
+END
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN RespostaInsercaoBancoDeDados::Falha(mensagemErro, :_nomeRegistro)
+END
+
+END
+
+RETURN computarResposta(executarInsercao())
+
+END:
+SQLClose(identificadorSentenca)
+
+PROCEDURE atualizar(LOCAL $modelo is object ModeloLayoutArquivo dynamic, local $guidAcesso is string, local $minificado is boolean = false) <override> : Resposta
+TestCheckNotNull($modelo, "O parâmetro <modelo> não pode ser nulo.")
+TestCheckTrue($guidAcesso <> Null, $guidAcesso <> "", "O parâmetro <guidAcesso> não pode ser nulo ou vazio.")
+
+identificadorSentenca is string = GetUUID256()
+
+INTERNAL PROCEDURE executarAtualizacao() : boolean
+esquemaSentenca is string	= "UPDATE TB_LAYOUTARQUIVO SET %1 WHERE %2"
+
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Atualizacao(<$minificado>: $minificado, <$guidAcesso>: $guidAcesso)
+valores is string = mapeador.mapearCamposValores(<$modelo>: $modelo, <$usarSequence>: False)
+identificadores is string = mapeador.mapearIdentificadores(<$modelo>: $modelo)
+
+sentenca				is string	= StringBuild(esquemaSentenca, valores, identificadores)
+resultadoAtualizacao	is boolean	= SQLExec(sentenca, identificadorSentenca)
+RETURN resultadoAtualizacao
+END
+
+INTERNAL PROCEDURE computarResposta(LOCAL resultado is boolean) : Resposta
+
+SQLInfo(identificadorSentenca)
+IF resultado THEN
+RETURN RespostaAtualizacaoBancoDeDados::Sucesso($modelo, :_nomeRegistro)
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN new RespostaFalhaAcessoBancoDeDados(mensagemErro)
+END
+
+END
+
+RETURN computarResposta(executarAtualizacao())
+
+END:
+SQLClose(identificadorSentenca)
+
+PROCEDURE excluir(LOCAL $modelo is object ModeloLayoutArquivo dynamic) <override> : Resposta
+
+identificadorSentenca is string = GetUUID256()
+
+INTERNAL PROCEDURE executarExclusao() : boolean
+esquemaSentenca		is string	= "DELETE FROM TB_LAYOUTARQUIVO WHERE %1"
+
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Padrao(<$minificado>: False)
+identificadores is string = mapeador.mapearIdentificadores($modelo)
+
+sentenca			is string	= StringBuild(esquemaSentenca, identificadores)
+resultadoExclusao	is boolean	= SQLExec(sentenca, identificadorSentenca)
+
+RETURN resultadoExclusao
+END
+
+INTERNAL PROCEDURE computarResposta(LOCAL resultado is boolean) : Resposta
+
+SQLInfo(identificadorSentenca)
+IF resultado THEN
+RETURN RespostaExclusaoBancoDeDados::Sucesso(True, :_nomeRegistro)
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN new RespostaFalhaAcessoBancoDeDados(mensagemErro)
+END
+
+END
+
+RETURN computarResposta(executarExclusao())
+
+END:
+SQLClose(identificadorSentenca)
+
+PROCEDURE obterUltimo(LOCAL $guidAcesso is string = Null, LOCAL $minificado is boolean = False) : Resposta
+//MÉTODO PÚBLICO
+
+identificadorSentenca is string = GetUUID256()
+
+INTERNAL PROCEDURE executarConsulta() : boolean
+sentenca	is string = "SELECT <campos> FROM TB_LAYOUTARQUIVO WHERE REGDTAINS IN (SELECT MAX(REGDTAINS) FROM TB_LAYOUTARQUIVO <condicoesSentenca>)"
+condicoesSentenca is string = $guidAcesso <> Null AND $guidAcesso <> "" ? " WHERE UIDACCESSINS = '<$guidAcesso>'" ELSE ""
+
+mapeador is object MapeadorModelo dynamic = MapeadorModelo::Padrao($minificado)
+campos is string = mapeador.mapearCampos(new ModeloLayoutArquivo())
+
+sentenca = Replace(sentenca, "<condicoesSentenca>", condicoesSentenca)
+sentenca = Replace(sentenca, "<$guidAcesso>", $guidAcesso)
+sentenca = Replace(sentenca, "<campos>", campos)
+
+resultadoConsulta	is boolean	= SQLExec(sentenca, identificadorSentenca)
+
+RETURN resultadoConsulta
+END
+
+INTERNAL PROCEDURE montarModelo() : ModeloLayoutArquivo
+_modelo is object ModeloLayoutArquivo dynamic	= ModeloLayoutArquivo::AssociarConsulta(identificadorSentenca)
+SQLFirst(identificadorSentenca)
+RETURN _modelo
+END
+
+INTERNAL PROCEDURE computarResposta(LOCAL resultado is boolean) : Resposta
+SQLInfo(identificadorSentenca)
+IF resultado THEN
+IF SQL.NbLine >= 1 THEN
+_modelo is object ModeloLayoutArquivo dynamic = montarModelo()
+RETURN RespostaBuscaBancoDeDados::Sucesso(_modelo, :_nomeRegistro)
+ELSE
+RETURN RespostaBuscaBancoDeDados::Falha(:_nomeRegistro)
+END
+ELSE
+mensagemErro is string = SQL.MesError
+RETURN new RespostaFalhaAcessoBancoDeDados(mensagemErro)
+END
+
+END
+
+RETURN computarResposta(executarConsulta())
+
+END:
+SQLClose(identificadorSentenca)
+

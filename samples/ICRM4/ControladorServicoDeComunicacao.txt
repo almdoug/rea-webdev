@@ -1,0 +1,137 @@
+ControladorServicoDeComunicacao is Class //inherits from Controlador
+
+PRIVATE
+_repositorio			is object RepositorioServicoDeComunicacao dynamic
+_filtros				is object FiltroServicoDeComunicacao dynamic
+_modeloEmUso			is object ModeloServicoDeComunicacao dynamic
+_modeloEmVisualizacao	is object ModeloServicoDeComunicacao dynamic
+_modelosEncontrados		is dynamic array of object ModeloServicoDeComunicacao dynamic
+END
+
+PROCEDURE Constructor(LOCAL $pagina is Control, LOCAL $idAcessoUsuario is string)
+Ancestor.Constructor($pagina, $idAcessoUsuario)
+
+:_repositorio = new RepositorioServicoDeComunicacao()
+:_filtros = new FiltroServicoDeComunicacao()
+:_modeloEmUso = new ModeloServicoDeComunicacao()
+:_modeloEmVisualizacao = new ModeloServicoDeComunicacao()
+
+PROCEDURE Constructor(LOCAL $pagina is string <page name>, LOCAL $idAcessoUsuario is string)
+Ancestor.Constructor({$pagina, indControl}, $idAcessoUsuario)
+
+:_repositorio = new RepositorioServicoDeComunicacao()
+:_filtros = new FiltroServicoDeComunicacao()
+:_modeloEmUso = new ModeloServicoDeComunicacao()
+:_modeloEmVisualizacao = new ModeloServicoDeComunicacao()
+
+PROCEDURE Destructor()
+
+PROPERTY PUBLIC Repositorio() : RepositorioServicoDeComunicacao
+
+RETURN :_repositorio
+
+PROPERTY PUBLIC Filtros() : FiltroServicoDeComunicacao
+
+RETURN :_filtros
+
+PROPERTY PUBLIC ModelosEncontrados() : array of object ModeloServicoDeComunicacao dynamic
+
+RETURN :_modelosEncontrados
+
+PROPERTY PROTECTED ModelosEncontrados(LOCAL $modelos is array of object ModeloServicoDeComunicacao dynamic)
+
+:_modelosEncontrados <- $modelos
+
+PROPERTY PUBLIC ModeloEmUso() : object ModeloServicoDeComunicacao
+
+RETURN :_modeloEmUso
+
+PROPERTY PROTECTED ModeloEmUso(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic)
+
+:_modeloEmUso <- $modelo
+
+PROPERTY PUBLIC ModeloEmVisualizacao() : object ModeloServicoDeComunicacao
+
+RETURN :_modeloEmVisualizacao
+
+PROPERTY PROTECTED ModeloEmVisualizacao(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic)
+
+:_modeloEmVisualizacao <- $modelo
+
+PROCEDURE inicializarEdicao(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic) <override>
+TestCheckNotNull($modelo, "O parâmmetro <$modelo> não pode ser nulo.")
+
+:_modeloEmUso = $modelo
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 4
+:AcaoAtual = Controlador.edicao
+
+PROCEDURE inicializarCriacao(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic = Null) <override>
+IF $Modelo <> Null THEN :_modeloEmUso = $Modelo ELSE :_modeloEmUso = new ModeloServicoDeComunicacao()
+
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 4
+:AcaoAtual = Controlador.criacao
+
+PROCEDURE inicializarVisualizacao(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic) <override> 
+TestCheckNotNull($modelo, "O parâmmetro <$modelo> não pode ser nulo.")
+
+:_modeloEmVisualizacao = $modelo
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 3
+:AcaoAtual = Controlador.visualizacao
+
+PROCEDURE inicializarPagina() : Resposta
+
+RETURN Ancestor.inicializarPagina()
+
+PROCEDURE PUBLIC criar(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic = Null) <override>: Resposta
+
+_modelo is object ModeloServicoDeComunicacao dynamic = $modelo = Null ? :_modeloEmUso ELSE $modelo
+_resposta is object Resposta dynamic = Ancestor.criar(_modelo)
+
+IF NOT _resposta.TemErro THEN :_modelosEncontrados.Add(_resposta.Conteudo) 
+
+RETURN _resposta
+
+PROCEDURE PUBLIC atualizar(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic = Null) <override> : Resposta
+
+_modelo is object ModeloServicoDeComunicacao dynamic = $modelo = Null ? :_modeloEmUso ELSE $modelo
+RETURN Ancestor.atualizar(_modelo)
+
+PROCEDURE PUBLIC excluir(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic) <override> : Resposta
+
+RETURN Ancestor.excluir($modelo)
+
+PROCEDURE PUBLIC obter(LOCAL $modelo is object ModeloServicoDeComunicacao dynamic) : Resposta
+
+RETURN Ancestor.obter($modelo)
+
+PROCEDURE PUBLIC obter(LOCAL $filtros is object FiltroServicoDeComunicacao dynamic) : Resposta
+
+_filtro is object FiltroServicoDeComunicacao dynamic = $filtros = Null ? :Filtros ELSE $filtros
+$resposta is object Resposta dynamic = Ancestor.obter(_filtro)
+IF NOT $resposta.TemErro THEN
+:_modelosEncontrados.DeleteAll()
+:_modelosEncontrados = $resposta.Conteudo
+END
+RETURN $resposta 
+
+PROCEDURE exibirPlanoInicialDaPagina()
+
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 1
+:AcaoAtual = Controlador.nenhum
+
+PROCEDURE redefinirModeloEmUso()
+
+:_modeloEmUso = new ModeloServicoDeComunicacao()
+
+PROCEDURE redefinirModeloEmVisualizacao()
+
+:_modeloEmVisualizacao = new ModeloServicoDeComunicacao()
+
+PROCEDURE redefinirFiltros()
+
+:_filtros = new FiltroServicoDeComunicacao()
+

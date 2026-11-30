@@ -1,0 +1,36 @@
+FiltroServicoDeComunicacao is Class //inherits from Filtro
+PRIVATE
+_modelo is object ModeloServicoDeComunicacao dynamic
+END
+
+PROCEDURE Constructor()
+Ancestor.Constructor()
+
+:_modelo = new ModeloServicoDeComunicacao()
+
+PROCEDURE Destructor()
+
+PROPERTY PUBLIC Modelo() : ModeloServicoDeComunicacao
+
+RETURN :_modelo
+
+PROCEDURE PUBLIC  computarCondicoes() : string
+
+_listaCondicoes is dynamic array of string
+_condicoes is string
+
+//########################
+//INTERVENCAO NECESSARIA
+//ADICIONAR TODAS AS CONDIÇÕES DA CLAUSULA WHERE, VERIFICANDO O VALOR EXISTENTE NO ATRIBUTO, MONTAR A CONDIÇÃO DE PESQUISA E RETORNÁ-LA
+//IF  :_modelo.nSVCRELSERID  <> Null AND :_modelo.nSVCRELSERID <> 0 THEN _listaCondicoes.Add( "SVCRELSERID = " + :_modelo.nSVCRELSERID)
+//IF  :_modelo.sSVCRELNOME   <> Null AND :_modelo.sSVCRELNOME  <> "" THEN _listaCondicoes.Add( "SVCRELNOME LIKE '%" + :_modelo.sSVCRELNOME + "%'")
+//IF  :_modelo.nSVCRELSTATUS  <> Null THEN _listaCondicoes.Add("SVCRELSTATUS = " + :_modelo.nSVCRELSTATUS)
+//
+//FOR EACH sCondicao, _, indice of _listaCondicoes
+//	_separador is string = (indice = _listaCondicoes.Count) ? "" ELSE " AND "
+//	_condicoes += StringBuild("%1%2", sCondicao, _separador)
+//END
+//########################
+
+RETURN _condicoes
+

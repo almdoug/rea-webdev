@@ -1,0 +1,98 @@
+ModeloLayoutArquivo is Class //inherits from Modelo
+	nLAYCODIGO			is int			//Código do Layout de Arquivo
+	sLAYDESCRICAO			is ANSI string			//Descrição do layout
+	nLAYMODELO			is 2-byte int			//Flag se é Modelo (0/null = não | 1 = sim)
+	nTIPLAYCODIGO			is int			//Código do Tipo do Layout
+	_LAYARQUIVO			is SemTipoDado			//Arquivo
+END
+
+PROCEDURE Constructor()
+//########################
+//INTERVENCAO NECESSARIA
+//Criar novo construtor sobrecarregado com parametros que identifiquem o modelo
+//PROCEDURE Constructor(LOCAL $id1 is int, LOCAL $id2 is int)
+//:nCodigo1 = $id1
+//:nCodigo2 = $id2
+//########################
+
+
+PROCEDURE Destructor()
+
+
+PROPERTY PUBLIC Identificadores() : associative array of variant
+dados is associative array (WithoutDuplicates, Null, wlString) of Variant
+
+dados["LAYCODIGO"] = :nLAYCODIGO
+
+RETURN dados
+
+PROPERTY Sequence() : Modelo::Sequence
+sequencia is Modelo::Sequence
+
+sequencia.campo = "LAYCODIGO"
+sequencia.nome = "SEQ_LAYOUTARQUIVO"
+
+//sequencia = Null
+
+RETURN sequencia
+
+PROPERTY PUBLIC OrdenacaoCrescente() : associative array of object ModoOrdenacao dynamic
+_ordenacao is associative array (WithoutDuplicates, ModoOrdenacao::DESC(), wlString) of object ModoOrdenacao dynamic
+
+//########################
+//INTERVENCAO NECESSARIA
+//_ordenacao["SVCRELSERID"] = ModoOrdenacao::ASC()
+//########################
+
+RETURN _ordenacao
+
+PROPERTY PUBLIC OrdenacaoDecrescente() : associative array of object ModoOrdenacao dynamic
+_ordenacao is associative array (WithoutDuplicates, ModoOrdenacao::DESC(), wlString) of object ModoOrdenacao dynamic
+
+//########################
+//INTERVENCAO NECESSARIA
+//_ordenacao["SVCRELSERID"] = ModoOrdenacao::DESC()
+//########################
+
+RETURN _ordenacao
+
+PROCEDURE PUBLIC GLOBAL AssociarConsulta(LOCAL consulta is string) : ModeloLayoutArquivo
+TestCheckNotNull(consulta, "")
+TestCheckDifferent(consulta, "")
+
+instancia is object ModeloLayoutArquivo dynamic = new ModeloLayoutArquivo()
+
+//########################
+//INTERVENCAO NECESSARIA
+//A ORDEM DO SQLAssociate DEVE SER A MESMA ORDEM DEFINIDA NO MÉTODO toAssociativeArray
+//########################
+
+SQLAssociate(consulta,
+instancia.nLAYCODIGO, 
+instancia.sLAYDESCRICAO, 
+instancia.nLAYMODELO, 
+instancia.nTIPLAYCODIGO, 
+instancia._LAYARQUIVO)
+
+RETURN instancia
+
+PROCEDURE toAssociativeArray(LOCAL minificado is boolean <useful> = False) : associative array of variant
+dados is associative array (WithoutDuplicates, Null, wlString) of Variant
+
+//########################
+//INTERVENCAO NECESSARIA
+//MOVER PARA DENTRO DO IF OS ATRIBUTOS QUE NÃO DEVEM SER RETORNADOS, QUANDO O OBJETO FOR INSTANCIADO PARCIALMENTE
+//########################
+
+dados["LAYCODIGO"] = :nLAYCODIGO
+dados["LAYDESCRICAO"] = :sLAYDESCRICAO
+dados["LAYMODELO"] = :nLAYMODELO
+dados["TIPLAYCODIGO"] = :nTIPLAYCODIGO
+dados["LAYARQUIVO"] = :_LAYARQUIVO
+
+//IF NOT minificado THEN
+//
+//END
+
+RETURN dados
+

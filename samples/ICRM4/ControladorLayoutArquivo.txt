@@ -1,0 +1,137 @@
+ControladorLayoutArquivo is Class //inherits from Controlador
+
+PRIVATE
+_repositorio			is object RepositorioLayoutArquivo dynamic
+_filtros				is object FiltroLayoutArquivo dynamic
+_modeloEmUso			is object ModeloLayoutArquivo dynamic
+_modeloEmVisualizacao	is object ModeloLayoutArquivo dynamic
+_modelosEncontrados		is dynamic array of object ModeloLayoutArquivo dynamic
+END
+
+PROCEDURE Constructor(LOCAL $pagina is Control, LOCAL $idAcessoUsuario is string)
+Ancestor.Constructor($pagina, $idAcessoUsuario)
+
+:_repositorio = new RepositorioLayoutArquivo()
+:_filtros = new FiltroLayoutArquivo()
+:_modeloEmUso = new ModeloLayoutArquivo()
+:_modeloEmVisualizacao = new ModeloLayoutArquivo()
+
+PROCEDURE Constructor(LOCAL $pagina is string <page name>, LOCAL $idAcessoUsuario is string)
+Ancestor.Constructor({$pagina, indControl}, $idAcessoUsuario)
+
+:_repositorio = new RepositorioLayoutArquivo()
+:_filtros = new FiltroLayoutArquivo()
+:_modeloEmUso = new ModeloLayoutArquivo()
+:_modeloEmVisualizacao = new ModeloLayoutArquivo()
+
+PROCEDURE Destructor()
+
+PROPERTY PUBLIC Repositorio() : RepositorioLayoutArquivo
+
+RETURN :_repositorio
+
+PROPERTY PUBLIC Filtros() : FiltroLayoutArquivo
+
+RETURN :_filtros
+
+PROPERTY PUBLIC ModelosEncontrados() : array of object ModeloLayoutArquivo dynamic
+
+RETURN :_modelosEncontrados
+
+PROPERTY PROTECTED ModelosEncontrados(LOCAL $modelos is array of object ModeloLayoutArquivo dynamic)
+
+:_modelosEncontrados <- $modelos
+
+PROPERTY PUBLIC ModeloEmUso() : object ModeloLayoutArquivo
+
+RETURN :_modeloEmUso
+
+PROPERTY PROTECTED ModeloEmUso(LOCAL $modelo is object ModeloLayoutArquivo dynamic)
+
+:_modeloEmUso <- $modelo
+
+PROPERTY PUBLIC ModeloEmVisualizacao() : object ModeloLayoutArquivo
+
+RETURN :_modeloEmVisualizacao
+
+PROPERTY PROTECTED ModeloEmVisualizacao(LOCAL $modelo is object ModeloLayoutArquivo dynamic)
+
+:_modeloEmVisualizacao <- $modelo
+
+PROCEDURE inicializarEdicao(LOCAL $modelo is object ModeloLayoutArquivo dynamic) <override>
+TestCheckNotNull($modelo, "O parâmmetro <$modelo> não pode ser nulo.")
+
+:_modeloEmUso = $modelo
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 4
+:AcaoAtual = Controlador.edicao
+
+PROCEDURE inicializarCriacao(LOCAL $modelo is object ModeloLayoutArquivo dynamic = Null) <override>
+IF $Modelo <> Null THEN :_modeloEmUso = $Modelo ELSE :_modeloEmUso = new ModeloLayoutArquivo()
+
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 4
+:AcaoAtual = Controlador.criacao
+
+PROCEDURE inicializarVisualizacao(LOCAL $modelo is object ModeloLayoutArquivo dynamic) <override> 
+TestCheckNotNull($modelo, "O parâmmetro <$modelo> não pode ser nulo.")
+
+:_modeloEmVisualizacao = $modelo
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 3
+:AcaoAtual = Controlador.visualizacao
+
+PROCEDURE inicializarPagina() : Resposta
+
+RETURN Ancestor.inicializarPagina()
+
+PROCEDURE PUBLIC criar(LOCAL $modelo is object ModeloLayoutArquivo dynamic = Null) <override>: Resposta
+
+_modelo is object ModeloLayoutArquivo dynamic = $modelo = Null ? :_modeloEmUso ELSE $modelo
+_resposta is object Resposta dynamic = Ancestor.criar(_modelo)
+
+IF NOT _resposta.TemErro THEN :_modelosEncontrados.Add(_resposta.Conteudo) 
+
+RETURN _resposta
+
+PROCEDURE PUBLIC atualizar(LOCAL $modelo is object ModeloLayoutArquivo dynamic = Null) <override> : Resposta
+
+_modelo is object ModeloLayoutArquivo dynamic = $modelo = Null ? :_modeloEmUso ELSE $modelo
+RETURN Ancestor.atualizar(_modelo)
+
+PROCEDURE PUBLIC excluir(LOCAL $modelo is object ModeloLayoutArquivo dynamic) <override> : Resposta
+
+RETURN Ancestor.excluir($modelo)
+
+PROCEDURE PUBLIC obter(LOCAL $modelo is object ModeloLayoutArquivo dynamic) : Resposta
+
+RETURN Ancestor.obter($modelo)
+
+PROCEDURE PUBLIC obter(LOCAL $filtros is object FiltroLayoutArquivo dynamic) : Resposta
+
+_filtro is object FiltroLayoutArquivo dynamic = $filtros = Null ? :Filtros ELSE $filtros
+$resposta is object Resposta dynamic = Ancestor.obter(_filtro)
+IF NOT $resposta.TemErro THEN
+:_modelosEncontrados.DeleteAll()
+:_modelosEncontrados = $resposta.Conteudo
+END
+RETURN $resposta 
+
+PROCEDURE exibirPlanoInicialDaPagina()
+
+$pagina is Control <- :Pagina
+$pagina.CELL_Body..Plane = 1
+:AcaoAtual = Controlador.nenhum
+
+PROCEDURE redefinirModeloEmUso()
+
+:_modeloEmUso = new ModeloLayoutArquivo()
+
+PROCEDURE redefinirModeloEmVisualizacao()
+
+:_modeloEmVisualizacao = new ModeloLayoutArquivo()
+
+PROCEDURE redefinirFiltros()
+
+:_filtros = new FiltroLayoutArquivo()
+

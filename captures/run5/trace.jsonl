@@ -1,0 +1,6 @@
+{"t": "ready"}
+{"t": "blob", "id": 1, "p": "C:\\Users\\Douglas\\Documents\\Projetos\\webdev26\\samples\\ICRM4\\BrowserProcedures.wwn", "comp": 1393, "decomp": 4808, "head": "00 00 2a 02 0c 64 60 67 c2 40 3f c1 d8 e9 0b 31", "bt": []}
+{"t": "blobdata", "id": 1, "p": "C:\\Users\\Douglas\\Documents\\Projetos\\webdev26\\samples\\ICRM4\\BrowserProcedures.wwn"}
+{"t": "blob", "id": 2, "p": "C:\\Users\\Douglas\\Documents\\Projetos\\webdev26\\samples\\ICRM4\\Browser.wwn", "comp": 6142, "decomp": 20430, "head": "00 00 2a 02 0c 64 c0 07 ca c0 79 25 5c 38 fb 72", "bt": []}
+{"t": "blobdata", "id": 2, "p": "C:\\Users\\Douglas\\Documents\\Projetos\\webdev26\\samples\\ICRM4\\Browser.wwn"}
+{"t": "blob", "id": 3, "p": "C:\\Users\\Douglas\\Documents\\Projetos\\webdev26\\samples\\ICRM4\\Browser.wwn", "comp": 7660, "decomp": 25523, "head": "00 00 2a 02 0c 64 10 86 cc c0 79 25 5c 38 fb 72", "bt": []}

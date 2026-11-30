@@ -1,0 +1,103 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "WLanguage",
+  "scopeName": "source.wlanguage",
+  "patterns": [
+    { "include": "#region" },
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#procedure" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#controls" },
+    { "include": "#properties" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "region": {
+      "patterns": [
+        {
+          "match": "^\\s*(//#region)\\s+(.*?)(\\s+\\[[^\\]]*\\])?\\s*$",
+          "captures": {
+            "1": { "name": "comment.line.region.wlanguage" },
+            "2": { "name": "entity.name.section.wlanguage markup.bold" },
+            "3": { "name": "comment.line.region.meta.wlanguage" }
+          }
+        },
+        { "match": "^\\s*//#endregion\\b.*$", "name": "comment.line.region.wlanguage" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "match": "//.*$", "name": "comment.line.double-slash.wlanguage" },
+        { "begin": "/\\*", "end": "\\*/", "name": "comment.block.wlanguage" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "begin": "\"", "end": "\"", "name": "string.quoted.double.wlanguage",
+          "patterns": [{ "match": "\"\"", "name": "constant.character.escape.wlanguage" }] },
+        { "begin": "(?<![\\w\\]\\)])\\[\\s*$", "end": "^\\s*\\]", "name": "string.unquoted.multiline.wlanguage" }
+      ]
+    },
+    "procedure": {
+      "patterns": [
+        {
+          "match": "(?i)^\\s*(procedure|proc[ée]dure|function|fonction)\\s+((?:public|private|protected|priv[ée]e|prot[ée]g[ée]e|publique|global|globale|abstract|abstraite|virtual|virtuelle|internal|interne|local|locale|constant|constante|\\s)*)([\\w$\\u00C0-\\u017F]+)",
+          "captures": {
+            "1": { "name": "storage.type.function.wlanguage" },
+            "2": { "name": "storage.modifier.wlanguage" },
+            "3": { "name": "entity.name.function.wlanguage" }
+          }
+        },
+        {
+          "match": "(?i)^\\s*([\\w$]+)\\s+(is|est)\\s+(a\\s+|an\\s+|un\\s+|une\\s+)?(class|classe|structure)\\b",
+          "captures": {
+            "1": { "name": "entity.name.type.class.wlanguage" },
+            "2": { "name": "keyword.other.wlanguage" },
+            "4": { "name": "storage.type.class.wlanguage" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "match": "(?i)\\b(if|then|else|end|for|each|to|_to_|step|while|loop|do|switch|case|other|return|result|break|continue|goto|when|exception|in|on|and|or|not|xor|local|global|new|delete|this|myself|mypage|myowner|myparent|myreport|mywindow|myelement|object|dynamic|external|constant|const|is|of|a|an|array|associative|with|without|isnot|like|_and_|_or_|elseif|from|by|var|reference|inherits|inheritance|abstract|public|private|protected|internal|virtual|property|get|set|stop|exit)\\b",
+          "name": "keyword.control.wlanguage" },
+        { "match": "(?i)\\b(si|alors|sinon|fin|pour|tout|chaque|a|_a_|pas|tantque|boucle|faire|selon|cas|autre|renvoyer|retour|sortir|continuer|quand|exception|dans|sur|et|ou|pas|local|locale|global|globale|nouveau|libérer|ceci|moimeme|mapage|monparent|objet|dynamique|externe|constante|est|un|une|de|tableau|associatif|avec|sans|hérite|abstraite|publique|privée|protégée|interne|virtuelle|propriété)\\b",
+          "name": "keyword.control.fr.wlanguage" }
+      ]
+    },
+    "types": {
+      "match": "(?i)\\b(string|chaîne|chaine|int|entier|boolean|booléen|booleen|real|réel|reel|numeric|numérique|numerique|currency|monétaire|date|time|heure|datetime|dateheure|duration|durée|variant|buffer|json|xml|procedure|control|champ|unicode|ansi|character|caractère|byte|octet|1-byte|2-byte|4-byte|8-byte|httprequest|httpresponse|restrequest|restresponse|file|fichier|token|jeton)\\b",
+      "name": "storage.type.wlanguage"
+    },
+    "constants": {
+      "match": "(?i)\\b(true|false|null|vrai|faux|nul)\\b",
+      "name": "constant.language.wlanguage"
+    },
+    "numbers": {
+      "match": "\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b",
+      "name": "constant.numeric.wlanguage"
+    },
+    "controls": {
+      "match": "\\b(PAGE|PAGETPL|POPUP|CELL|ZONE|BTN|EDT|STC|COMBO|LIST|TABLE|COL|LOOP|ATT|CBOX|RADIO|IMG|LINK|LAYOUT|RTA|HR|GR|UPL|CHART|MENU|OPT|IFRM|TPLC|CTPL|ZTR|TAB|SLD|PLANE|WIN|WND|FEN|RPT|ETAT|BRPT|QRY|REQ|CNS|LIB|SAI|BTN)_[\\w\\u00C0-\\u017F]+",
+      "name": "variable.other.control.wlanguage"
+    },
+    "properties": {
+      "match": "\\.\\.([A-Za-z_][\\w]*)",
+      "captures": { "1": { "name": "variable.other.property.wlanguage" } }
+    },
+    "functions": {
+      "match": "\\b([A-Za-z_\\u00C0-\\u017F][\\w\\u00C0-\\u017F]*)(?=\\s*\\()",
+      "captures": { "1": { "name": "entity.name.function.call.wlanguage" } }
+    },
+    "operators": {
+      "match": "(::|\\+\\+|--|\\+=|-=|<>|<=|>=|=|<|>|\\+|-|\\*|/|%|\\.\\.|\\.)",
+      "name": "keyword.operator.wlanguage"
+    }
+  }
+}

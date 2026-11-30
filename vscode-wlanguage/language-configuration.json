@@ -1,0 +1,19 @@
+{
+  "comments": { "lineComment": "//", "blockComment": ["/*", "*/"] },
+  "brackets": [["(", ")"], ["[", "]"], ["{", "}"]],
+  "autoClosingPairs": [
+    { "open": "(", "close": ")" },
+    { "open": "[", "close": "]" },
+    { "open": "{", "close": "}" },
+    { "open": "\"", "close": "\"", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [["(", ")"], ["[", "]"], ["\"", "\""]],
+  "folding": {
+    "markers": { "start": "^\\s*//\\s*#region\\b", "end": "^\\s*//\\s*#endregion\\b" }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(?i:(IF|SI|FOR|POUR|WHILE|TANTQUE|LOOP|BOUCLE|SWITCH|SELON|CASE|CAS|ELSE|SINON|WHEN EXCEPTION IN|QUAND EXCEPTION DANS|DO|FAIRE))\\b(?!.*\\b(?i:END|FIN)\\b\\s*$)",
+    "decreaseIndentPattern": "^\\s*(?i:(END|FIN|ELSE|SINON|CASE|CAS|OTHER CASE|AUTRE CAS|DO|FAIRE))\\b"
+  },
+  "wordPattern": "[$A-Za-z_\\u00C0-\\u017F][\\w$\\u00C0-\\u017F]*"
+}

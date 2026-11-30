@@ -1,0 +1,7 @@
+RepositorioServicoDeComunicacao is Class //inherits from RepositorioServicoDeComunicacaoBase
+END
+
+PROCEDURE Constructor()
+
+PROCEDURE Destructor()
+
