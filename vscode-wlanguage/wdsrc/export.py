@@ -256,7 +256,7 @@ def write_merged(out_root, rel, new_text):
     return conflicts
 
 
-EXPORT_VERSION = 6  # bump when the output format changes (invalidates the incremental cache)
+EXPORT_VERSION = 7  # bump when the output format changes (invalidates the incremental cache)
 
 
 class ExportLock:

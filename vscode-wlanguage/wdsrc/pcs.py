@@ -85,11 +85,29 @@ def string_ending_at(d, end):
     return None
 
 
+# WINDEV/WEBDEV 21 keeps IDE annotations inside the code lines, delimited by 08 (backspace):
+#   08 v<8 hex index><8 hex scope>Name 08   a declared variable (the IDE shows only Name)
+#   08 X§0§2§, Hint§,§...§ 08                an unfilled parameter hint left by autocompletion
+#                                           (shown greyed in the IDE, not part of the code)
+#   08 &<8 hex> 08                          reference to a string kept elsewhere (content not
+#                                           located yet; shown as &<hex>)
+# Version 26 stores plain text. Lines are exported clean; write.py puts the annotations back.
+MARKUP_RE = re.compile('\x08(?:v[0-9a-f]{16}([^\x08\n]*)|X§[^\x08\n]*|(&[0-9a-f]{8}))\x08')
+
+
+def clean_text(raw):
+    """Visible text of a code line (drops the v21 IDE annotations)."""
+    if '\x08' not in raw:
+        return raw
+    return MARKUP_RE.sub(lambda m: m.group(1) if m.group(1) is not None else (m.group(2) or ''), raw)
+
+
 @dataclass
 class Line:
-    text: str
+    text: str    # visible text (clean_text of raw)
     author: str
     time: int
+    raw: str = ''  # text as stored in the file
 
 
 def read_line(d, i):
@@ -102,7 +120,7 @@ def read_line(d, i):
     if author is None or k + 12 > len(d):
         return None, i
     ts, = struct.unpack_from('<I', d, k)
-    return Line(text, author, ts), k + 12
+    return Line(clean_text(text), author, ts, text), k + 12
 
 
 # ---------------------------------------------------------------- records

@@ -54,5 +54,11 @@ projeto), `F12` (ir para definição). O comando **WEBDEV: Exportar projeto para
 - Elemento: `nome | 0B (0A na v21) | u32 tamanho | u64 id | u32 flags | u32 tipo | u32 nº de slots`.
 - Slot de código: `u16 evento | u16 categoria | 14 | u32 ? | u32 nº linhas | (evento, categoria) | u32 linguagem (0 WL, 3 JS) | u32 flag`.
 - Linha: `03 | texto | autor | u32 timestamp unix | u32 | u32` — cada linha guarda quem a escreveu e quando.
+- v21: o texto da linha traz anotações da IDE entre `08` (backspace): `08 v<8 hex índice><8 hex escopo>Nome 08`
+  (variável declarada), `08 X§…§ 08` (dica de parâmetro não preenchida) e `08 &<8 hex> 08` (referência a
+  string, conteúdo ainda não localizado). A exportação mostra o texto limpo; o write-back recoloca as
+  anotações nas linhas editadas. A v26 grava texto puro.
+- Tamanho da seção de código: `u32 (4 + 11 + tam. comprimido)` no cabeçalho da parte, em qualquer ponto
+  entre o bloco de código da parte anterior (ou o início do arquivo) e o bloco (normalmente `parte + 0x60`).
 
 Cobertura medida no ICRM4: 99,95% das linhas de código (o restante são falsos positivos fora de código).

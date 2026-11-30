@@ -38,6 +38,40 @@ def encode_line(text, author, ts, version):
     return b'\x03' + encode_string(text) + encode_string(author) + struct.pack('<III', ts, version, 0)
 
 
+def restore_markup(new, replaced_raws):
+    """Put the v21 IDE annotations (see pcs.MARKUP_RE) of the replaced lines back into an edited line.
+
+    The most similar replaced line is used: each variable marker / string reference is re-applied
+    to the same occurrence of its visible text, when that text is still there. Parameter hints are
+    dropped (as when the user fills them in the IDE). Version 26 lines carry no annotations.
+    """
+    olds = [r for r in replaced_raws if '\x08' in r]
+    if not olds:
+        return new
+    best = max(olds, key=lambda r: difflib.SequenceMatcher(None, pcs.clean_text(r), new).ratio())
+    marks, clean, pos = [], '', 0
+    for m in pcs.MARKUP_RE.finditer(best):
+        clean += best[pos:m.start()]
+        pos = m.end()
+        visible = m.group(1) if m.group(1) is not None else m.group(2)
+        if visible:
+            marks.append((visible, m.group(0), len(_word_hits(clean, visible))))
+            clean += visible
+    spans = []
+    for visible, marker, k in marks:
+        hits = _word_hits(new, visible)
+        if k < len(hits):
+            spans.append((hits[k], hits[k] + len(visible), marker))
+    out = new
+    for start, end, marker in sorted(set(spans), reverse=True):
+        out = out[:start] + marker + out[end:]
+    return out if pcs.clean_text(out) == new else new
+
+
+def _word_hits(text, word):
+    return [m.start() for m in re.finditer(r'(?<![\w&])' + re.escape(word) + r'(?![\w])', text)]
+
+
 def gds_version(source_path):
     """NumVersion of the element in the SCM cache (the version a check-in will create)."""
     p = os.path.join(os.path.dirname(source_path), 'cache.gestion de sources',
@@ -253,8 +287,9 @@ def apply_edits_to_section(d, edits, author, version, now=None, update_author_li
                 if arr_b is not None:
                     new_b += arr_b[i1:i2]
             else:
+                replaced = [l.raw for l, _ in lay['lines'][i1:i2]]
                 for t in new_texts[j1:j2]:
-                    chunks.append(encode_line(t, author, now, version))
+                    chunks.append(encode_line(restore_markup(t, replaced), author, now, version))
                     changed += 1
                 new_a += [0] * (j2 - j1)          # no breakpoint/marker on new lines
                 if arr_b is not None:
@@ -317,17 +352,24 @@ def apply_edits(path, edits, author, version=None, out_path=None, require_writab
     old_comp, = struct.unpack_from('<I', data, off + 1)
     old_total = 4 + zlw.HEADER_SIZE + old_comp
     new_total = 4 + len(block)
-    # the part header (before the code block) stores 4 + block size; it must be unique
-    part_start = data.rfind(b'PCS\x00', 0, off)  # fallback bound
-    head_from = max(0, off - 4096)
-    head = data[head_from:off]
+    # the part header stores 4 + block size of the code section; it lies anywhere between the
+    # previous part's code block (or the file start) and this block, often more than 4 KB before
+    # it (large pages, every v21 file). It must be unique in that range.
+    head_from = 0
+    for sections, _ in versions[:-1]:
+        for o, buf in sections:
+            if o < off and pcs.parse_code_section(buf):
+                head_from = max(head_from, o + zlw.HEADER_SIZE + struct.unpack_from('<I', data, o + 1)[0])
     needle = struct.pack('<I', old_total)
-    hits = [head_from + i for i in range(len(head) - 3) if head[i:i + 4] == needle]
+    hits = []
+    i = data.find(needle, head_from, off)
+    while i >= 0:
+        hits.append(i)
+        i = data.find(needle, i + 1, off)
     if len(hits) != 1:
         raise WriteError(f'campo de tamanho da seção não identificado com segurança ({len(hits)} candidatos)')
     out = bytearray(data[:off]) + block + data[off + zlw.HEADER_SIZE + old_comp:]
     struct.pack_into('<I', out, hits[0], new_total)
-    del part_start
 
     # final check: the written file parses back to the edited code
     tmp = (out_path or path) + '.wdsrc-tmp'

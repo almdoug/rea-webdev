@@ -2,7 +2,7 @@
   "name": "wlanguage-webdev",
   "displayName": "WLanguage / WEBDEV Explorer",
   "description": "Leitura, navegação e edição de projetos WEBDEV/WINDEV 26 com gravação de volta no projeto.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "douglas",
   "engines": {
     "vscode": "^1.80.0"
